@@ -1,0 +1,854 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SIGAP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Layout: satu kolom lega, maksimum 1040px. Daftar dipisah garis tipis, tanpa bayangan.
+   Huruf Atkinson Hyperlegible (jelas dibaca di lapangan), kode transaksi dengan Courier Prime seperti catatan kertas.
+   Orange hanya untuk tombol utama, tab aktif, fokus, dan hal yang perlu perhatian. */
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --ink: #2B2623;
+  --muted: #766E67;
+  --line: #EBE7E2;
+  --line-strong: #D6D0C9;
+  --accent: #FF6B35;
+  --accent-ink: #2B2623;
+  --accent-text: #A8410F;
+  --accent-soft: #FFF1E9;
+  --bad: #B3261E;
+  --t-neutral-bg: #F1EEEA; --t-neutral-fg: #5E5750;
+  --t-ok-bg: #E5F2E9;      --t-ok-fg: #25683F;
+  --t-info-bg: #E6EDF7;    --t-info-fg: #2D5390;
+  --t-warn-bg: #FFEADF;    --t-warn-fg: #A33E0D;
+  --t-bad-bg: #FBE7E4;     --t-bad-fg: #A3221A;
+  --font-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161311; --surface: #1F1B18; --ink: #F1ECE6; --muted: #A39A91;
+    --line: #2E2925; --line-strong: #4A423B;
+    --accent: #FF6B35; --accent-ink: #1A1411; --accent-text: #FF9B72; --accent-soft: #2C1D14;
+    --bad: #F4A099;
+    --t-neutral-bg: #2A2521; --t-neutral-fg: #CFC7BF;
+    --t-ok-bg: #1B2C22;      --t-ok-fg: #86D3A5;
+    --t-info-bg: #1D2638;    --t-info-fg: #A3BFEC;
+    --t-warn-bg: #3A2315;    --t-warn-fg: #FFA37C;
+    --t-bad-bg: #381C19;     --t-bad-fg: #F4A099;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161311; --surface: #1F1B18; --ink: #F1ECE6; --muted: #A39A91;
+  --line: #2E2925; --line-strong: #4A423B;
+  --accent: #FF6B35; --accent-ink: #1A1411; --accent-text: #FF9B72; --accent-soft: #2C1D14;
+  --bad: #F4A099;
+  --t-neutral-bg: #2A2521; --t-neutral-fg: #CFC7BF;
+  --t-ok-bg: #1B2C22;      --t-ok-fg: #86D3A5;
+  --t-info-bg: #1D2638;    --t-info-fg: #A3BFEC;
+  --t-warn-bg: #3A2315;    --t-warn-fg: #FFA37C;
+  --t-bad-bg: #381C19;     --t-bad-fg: #F4A099;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 21px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: 28px 110px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-bottom: 20px; }
+.brand { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; }
+.brand b { font-weight: 700; letter-spacing: .06em; font-size: 22px; }
+.brand span { color: var(--muted); font-size: 15px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--t-neutral-bg); }
+.seg button { border: 1px solid transparent; background: none; padding: 6px 14px; cursor: pointer; color: var(--muted); border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; border-color: var(--line); }
+
+.bar { display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; padding: 4px 0 20px; }
+.bar label { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+.bar select { width: auto; }
+.switch { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); padding: 8px 14px; cursor: pointer; }
+.switch i { width: 9px; height: 9px; border-radius: 50%; background: var(--t-ok-fg); }
+.switch[aria-checked="false"] i { background: transparent; border: 2px solid var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: none; padding: 12px 12px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+.count { margin-left: 7px; font-size: 13px; background: var(--accent-soft); color: var(--accent-text); padding: 0 7px; border-radius: 10px; font-weight: 700; }
+.panel { padding-top: 34px; display: grid; gap: 34px; }
+
+/* generic */
+.label { font-size: 15px; font-weight: 700; }
+.mono { font-family: var(--font-mono); font-weight: 700; }
+.num { font-variant-numeric: tabular-nums; }
+.split { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 56px; align-items: start; }
+.review { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 44px; align-items: start; }
+@media (max-width: 780px) {
+  .split, .review { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+}
+
+.chip { display: inline-block; font-size: 13px; line-height: 22px; padding: 0 9px; border-radius: 5px; white-space: nowrap; background: var(--t-neutral-bg); color: var(--t-neutral-fg); }
+.tone-ok { background: var(--t-ok-bg); color: var(--t-ok-fg); }
+.tone-info { background: var(--t-info-bg); color: var(--t-info-fg); }
+.tone-warn { background: var(--t-warn-bg); color: var(--t-warn-fg); }
+.tone-bad { background: var(--t-bad-bg); color: var(--t-bad-fg); }
+.tone-ink { background: var(--ink); color: var(--bg); }
+.chip.dashed { background: transparent; border: 1px dashed var(--accent); color: var(--accent-text); line-height: 20px; }
+.urg-Kritis { color: var(--bad); font-weight: 700; }
+.urg-Tinggi { color: var(--accent-text); font-weight: 700; }
+
+/* forms */
+.form { display: grid; gap: 20px; }
+.field { display: grid; gap: 7px; }
+.field label, .field legend { color: var(--muted); padding: 0; font-size: 15px; }
+fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; min-height: 44px; padding: 9px 12px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 6px;
+}
+textarea { resize: vertical; min-height: 80px; }
+.with-unit { display: flex; align-items: center; gap: 10px; }
+.with-unit input { max-width: 140px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+.pills button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+
+.btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 6px; padding: 9px 18px; min-height: 44px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { filter: brightness(.94); border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.quiet { border-color: transparent; background: none; color: var(--muted); padding: 4px 8px; min-height: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.btn.quiet:hover:not(:disabled) { color: var(--ink); }
+.btn.small { padding: 5px 12px; min-height: 36px; font-size: 14px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+
+/* lists */
+.list { display: grid; }
+.item { padding: 20px 0; border-top: 1px solid var(--line); display: grid; gap: 9px; }
+.list > .item:last-child { border-bottom: 1px solid var(--line); }
+.item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; justify-content: space-between; }
+.item-title { font-weight: 700; }
+.meta { color: var(--muted); font-size: 15px; }
+.meta b { color: var(--ink); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+details > summary { cursor: pointer; color: var(--muted); font-size: 15px; list-style: none; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > summary { margin-bottom: 14px; }
+.empty { padding: 30px 0; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+.timeline li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+.timeline time { color: var(--muted); font-family: var(--font-mono); font-size: 14px; padding-top: 1px; }
+.timeline em { color: var(--accent-text); font-style: normal; margin-left: 8px; }
+
+.table-wrap { overflow-x: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th { text-align: left; font-weight: 400; font-size: 14px; color: var(--muted); padding: 12px 14px 8px 0; white-space: nowrap; }
+.tbl td { padding: 12px 14px 12px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.tbl .r { text-align: right; }
+.tbl tr.dim td { color: var(--muted); }
+.tbl input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; }
+.tbl td input[type="number"] { width: 110px; min-height: 38px; }
+
+.callout { background: var(--accent-soft); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
+.callout b { font-weight: 700; }
+
+/* review queue */
+.queue { display: grid; border-top: 1px solid var(--line); }
+.qrow { text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 16px 12px; cursor: pointer; display: grid; gap: 4px; width: 100%; border-radius: 0; }
+.qrow:hover { background: var(--surface); }
+.qrow[aria-current="true"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); border-radius: 6px; }
+.qrow .top-line { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.detail { display: grid; gap: 28px; min-width: 0; }
+.detail header { display: grid; gap: 7px; }
+
+.code-box { display: inline-block; font-family: var(--font-mono); font-weight: 700; font-size: 30px; letter-spacing: .08em; padding: 8px 18px; border: 1px dashed var(--accent); background: var(--accent-soft); border-radius: 6px; }
+
+.matrix th:first-child, .matrix td:first-child { position: sticky; left: 0; background: var(--bg); padding-left: 0; }
+.matrix td small { color: var(--muted); display: block; font-size: 13px; }
+
+/* daftar posko */
+.prow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.prow input { flex: 1 1 240px; min-width: 0; }
+.prow .code { font-family: var(--font-mono); color: var(--muted); font-size: 14px; }
+.prow .why { flex: 1 1 100%; color: var(--muted); font-size: 14px; }
+.prow .err { flex: 1 1 100%; color: var(--bad); font-size: 14px; }
+.addrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.addrow .field { flex: 1 1 260px; }
+
+.foot { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; color: var(--muted); font-size: 14px; }
+
+.toast-wrap { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; pointer-events: none;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.toast { pointer-events: auto; max-width: 560px; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 12px 18px; font-size: 15px; }
+.toast.warn { background: var(--accent); color: var(--accent-ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useMemo, useRef, createContext, useContext } = React;
+const ITEMS = {
+  air: { name: "Air minum", unit: "dus" },
+  nasi: { name: "Nasi bungkus", unit: "porsi" },
+  masker: { name: "Masker N95", unit: "kotak" },
+  selang: { name: "Selang pemadam", unit: "roll" },
+  gebuk: { name: "Alat gebuk api", unit: "buah" },
+  bbm: { name: "BBM mesin pompa", unit: "liter" }
+};
+const ITEM_KEYS = Object.keys(ITEMS);
+const DEFAULT_POSTS = [
+  { id: "induk", name: "Posko Induk", prefix: "IND" },
+  { id: "lereng", name: "Posko Lereng Utara", prefix: "LER" },
+  { id: "bukit", name: "Posko Bukit Kering", prefix: "BUK" },
+  { id: "randu", name: "Posko Desa Randu", prefix: "RDU" }
+];
+const URGENCY = ["Rendah", "Sedang", "Tinggi", "Kritis"];
+const URG_RANK = { Kritis: 0, Tinggi: 1, Sedang: 2, Rendah: 3 };
+const BASE_STOCK = {
+  induk: { air: 80, nasi: 300, masker: 40, selang: 12, gebuk: 30, bbm: 120 },
+  lereng: { air: 35, nasi: 120, masker: 15, selang: 4, gebuk: 12, bbm: 40 },
+  bukit: { air: 22, nasi: 60, masker: 8, selang: 6, gebuk: 20, bbm: 60 },
+  randu: { air: 50, nasi: 150, masker: 25, selang: 2, gebuk: 8, bbm: 30 }
+};
+const zeroStock = () => Object.fromEntries(ITEM_KEYS.map((k) => [k, 0]));
+const STATUS_TONE = {
+  "Menunggu Tinjauan": "neutral",
+  "Ditunda": "neutral",
+  "Eskalasi": "warn",
+  "Disetujui": "ink",
+  "Dalam Pengiriman": "info",
+  "Diterima Sebagian": "warn",
+  "Selisih Lebih": "warn",
+  "Selesai": "ok",
+  "Ditolak": "bad"
+};
+const OPEN_STATES = ["Menunggu Tinjauan", "Ditunda", "Eskalasi", "Disetujui", "Dalam Pengiriman"];
+const MIN = 6e4;
+let _uid = 0;
+const uid = () => "e" + ++_uid + Math.random().toString(36).slice(2, 6);
+const qtyLabel = (item, qty) => `${qty} ${ITEMS[item].unit} ${ITEMS[item].name.toLowerCase()}`;
+const fmtTime = (at) => new Date(at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
+const ago = (at) => {
+  const m = Math.max(0, Math.round((Date.now() - at) / MIN));
+  if (m < 1) return "baru saja";
+  if (m < 60) return m + " mnt lalu";
+  return Math.floor(m / 60) + " jam lalu";
+};
+const PostsCtx = createContext({ posts: [], nameOf: (id) => id });
+const usePosts = () => useContext(PostsCtx);
+function makePrefix(name, taken) {
+  const words = name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  const meaningful = words.filter((w) => !["posko", "pos"].includes(w.toLowerCase()));
+  const base = (meaningful[0] || words[0] || "PSK").slice(0, 3).toUpperCase().padEnd(3, "X");
+  let p = base, i = 2;
+  while (taken.includes(p)) {
+    p = base.slice(0, 2) + i;
+    i += 1;
+  }
+  return p;
+}
+function makeSeed() {
+  const now = Date.now();
+  const e = (minAgo, type, postId, data, synced = true) => ({ id: uid(), at: now - minAgo * MIN, type, postId, synced, ...data });
+  const list = [
+    e(420, "request_created", "bukit", { reqId: "BUK-001", location: "Pos pantau Bukit Kering", item: "air", qty: 10, urgency: "Sedang" }),
+    e(400, "allocation_approved", "koordinator", { reqId: "BUK-001", fromPostId: "induk", qty: 10 }),
+    e(380, "dispatched", "induk", { reqId: "BUK-001", code: "SGP-118", qty: 10 }),
+    e(350, "received", "bukit", { reqId: "BUK-001", code: "SGP-118", qty: 10 }),
+    e(330, "request_created", "randu", { reqId: "RDU-001", location: "Jalur patroli 2", item: "gebuk", qty: 6, urgency: "Tinggi" }),
+    e(320, "allocation_approved", "koordinator", { reqId: "RDU-001", fromPostId: "bukit", qty: 6 }),
+    e(300, "dispatched", "bukit", { reqId: "RDU-001", code: "SGP-212", qty: 6 }),
+    e(298, "request_created", "lereng", { reqId: "LER-001", location: "Blok C, lereng timur", item: "selang", qty: 3, urgency: "Tinggi" }),
+    e(280, "allocation_approved", "koordinator", { reqId: "LER-001", fromPostId: "induk", qty: 3 }),
+    e(250, "dispatched", "induk", { reqId: "LER-001", code: "SGP-409", qty: 3 }),
+    e(200, "received", "randu", { reqId: "RDU-001", code: "SGP-212", qty: 4 }),
+    e(150, "request_created", "lereng", { reqId: "LER-002", location: "Dapur umum lereng", item: "nasi", qty: 80, urgency: "Rendah" }),
+    e(130, "allocation_approved", "koordinator", { reqId: "LER-002", fromPostId: "induk", qty: 80 }),
+    e(90, "request_created", "randu", { reqId: "RDU-002", location: "Jalur patroli 2", item: "air", qty: 20, urgency: "Sedang" }),
+    e(60, "request_created", "randu", { reqId: "RDU-003", location: "Jalur patroli 2", item: "air", qty: 15, urgency: "Sedang" }),
+    e(40, "request_created", "bukit", { reqId: "BUK-002", location: "Pos pantau Bukit Kering", item: "masker", qty: 10, urgency: "Kritis" }),
+    e(15, "request_created", "bukit", { reqId: "BUK-003", location: "Pos pantau Bukit Kering", item: "nasi", qty: 40, urgency: "Sedang" }, false)
+  ];
+  return list.sort((a, b) => a.at - b.at);
+}
+const makeConflicts = () => [
+  { id: "K-1", postId: "randu", item: "bbm", central: 30, local: 24, at: Date.now() - 55 * MIN }
+];
+const INITIAL_ONLINE = { induk: true, lereng: true, bukit: false, randu: true };
+function reduce(events, posts, baseStock) {
+  const nm = (id) => id === "koordinator" ? "Koordinator" : (posts.find((p) => p.id === id) || {}).name || id;
+  const stock = {};
+  posts.forEach((p) => {
+    stock[p.id] = { ...baseStock[p.id] || zeroStock() };
+  });
+  const reqs = {};
+  const audit = [];
+  for (const ev of events) {
+    const r = ev.reqId ? reqs[ev.reqId] : null;
+    let text = null;
+    if (ev.type === "request_created") {
+      if (reqs[ev.reqId]) continue;
+      reqs[ev.reqId] = {
+        id: ev.reqId,
+        postId: ev.postId,
+        location: ev.location,
+        item: ev.item,
+        qty: ev.qty,
+        urgency: ev.urgency,
+        status: "Menunggu Tinjauan",
+        createdAt: ev.at,
+        synced: ev.synced,
+        parent: ev.parent || null,
+        history: []
+      };
+      text = `Permintaan dicatat: ${qtyLabel(ev.item, ev.qty)} untuk ${ev.location}, urgensi ${ev.urgency}.` + (ev.parent ? ` Susulan dari ${ev.parent}.` : "");
+    } else if (ev.type === "stock_set") {
+      if (!stock[ev.targetPostId]) continue;
+      stock[ev.targetPostId][ev.item] = ev.qty;
+      text = `Stok ${ITEMS[ev.item].name.toLowerCase()} di ${nm(ev.targetPostId)} ditetapkan ${ev.qty} ${ITEMS[ev.item].unit} (${ev.note}).`;
+    } else if (r) {
+      switch (ev.type) {
+        case "allocation_approved":
+          r.status = "Disetujui";
+          r.alloc = { from: ev.fromPostId, qty: ev.qty };
+          text = `Alokasi disetujui: ${ev.qty} ${ITEMS[r.item].unit} dari ${nm(ev.fromPostId)}.`;
+          break;
+        case "request_deferred":
+          r.status = "Ditunda";
+          text = "Ditunda koordinator" + (ev.note ? `: ${ev.note}` : "") + ".";
+          break;
+        case "request_rejected":
+          r.status = "Ditolak";
+          text = `Ditolak koordinator: ${ev.note}.`;
+          break;
+        case "request_escalated":
+          r.status = "Eskalasi";
+          text = "Stok posko tetangga tidak cukup. Diajukan eskalasi untuk bantuan tambahan.";
+          break;
+        case "dispatched":
+          if (!r.alloc || !stock[r.alloc.from]) break;
+          r.status = "Dalam Pengiriman";
+          r.dispatch = { code: ev.code, qty: ev.qty, at: ev.at };
+          stock[r.alloc.from][r.item] -= ev.qty;
+          text = `Pengiriman dicatat ${nm(r.alloc.from)}: ${ev.qty} ${ITEMS[r.item].unit}, kode ${ev.code}.`;
+          break;
+        case "received": {
+          if (!r.dispatch || !stock[r.postId]) break;
+          const sent = r.dispatch.qty;
+          r.receipt = { qty: ev.qty, at: ev.at };
+          stock[r.postId][r.item] += ev.qty;
+          r.status = ev.qty === sent ? "Selesai" : ev.qty < sent ? "Diterima Sebagian" : "Selisih Lebih";
+          text = `Penerimaan dicatat ${nm(r.postId)}: ${ev.qty} dari ${sent} ${ITEMS[r.item].unit}, kode ${ev.code}.` + (ev.qty === sent ? " Jumlah sesuai, permintaan ditutup." : " Ada selisih, menunggu verifikasi koordinator.");
+          break;
+        }
+        case "discrepancy_resolved":
+          r.status = "Selesai";
+          r.resolution = ev.decision;
+          text = ev.decision === "susut" ? "Selisih diverifikasi, dicatat sebagai susut. Permintaan ditutup." : ev.decision === "susulan" ? "Selisih diverifikasi, dibuat permintaan susulan. Permintaan ditutup." : "Kelebihan jumlah diverifikasi dan diterima. Permintaan ditutup.";
+          break;
+        default:
+      }
+    }
+    if (text) {
+      const entry = { id: ev.id, at: ev.at, text, synced: ev.synced, postId: ev.postId, reqId: ev.reqId || null };
+      audit.push(entry);
+      if (ev.reqId && reqs[ev.reqId]) reqs[ev.reqId].history.push(entry);
+    }
+  }
+  return { stock, reqs, list: Object.values(reqs), audit };
+}
+const reservedOf = (state, pid, item, exceptId) => state.list.filter((r) => r.status === "Disetujui" && r.alloc && r.alloc.from === pid && r.item === item && r.id !== exceptId).reduce((s, r) => s + r.alloc.qty, 0);
+function supplierRows(state, req, unsyncedBy, online, posts) {
+  return posts.filter((p) => p.id !== req.postId && state.stock[p.id]).map((p) => {
+    const stock = state.stock[p.id][req.item];
+    const reserved = reservedOf(state, p.id, req.item, req.id);
+    return { post: p, stock, reserved, available: Math.max(0, stock - reserved), unsynced: unsyncedBy[p.id] || 0, offline: !online[p.id] };
+  }).sort((a, b) => b.available - a.available);
+}
+function Chip({ tone = "neutral", dashed, children }) {
+  return /* @__PURE__ */ React.createElement("span", { className: "chip tone-" + tone + (dashed ? " dashed" : "") }, children);
+}
+const StatusChip = ({ status }) => /* @__PURE__ */ React.createElement(Chip, { tone: STATUS_TONE[status] || "neutral" }, status);
+function DataBadge({ unsynced, offline }) {
+  if (unsynced > 0) return /* @__PURE__ */ React.createElement(Chip, { tone: "warn", dashed: true }, "Belum tersinkron", unsynced > 1 ? ` (${unsynced})` : "");
+  if (offline) return /* @__PURE__ */ React.createElement(Chip, null, "Luring, data lama");
+  return /* @__PURE__ */ React.createElement(Chip, { tone: "ok" }, "Terbaru");
+}
+function Timeline({ items }) {
+  return /* @__PURE__ */ React.createElement("ol", { className: "timeline" }, items.map((h) => /* @__PURE__ */ React.createElement("li", { key: h.id }, /* @__PURE__ */ React.createElement("time", null, fmtTime(h.at)), /* @__PURE__ */ React.createElement("span", null, h.text, !h.synced && /* @__PURE__ */ React.createElement("em", null, "Belum tersinkron")))));
+}
+function SupplierTable({ rows, unit, need, selectable, sel, onSel }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "table-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "tbl" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, selectable && /* @__PURE__ */ React.createElement("th", { "aria-label": "Pilih" }), /* @__PURE__ */ React.createElement("th", null, "Posko"), /* @__PURE__ */ React.createElement("th", { className: "r" }, "Stok"), /* @__PURE__ */ React.createElement("th", { className: "r" }, "Tersedia"), /* @__PURE__ */ React.createElement("th", null, "Status data"))), /* @__PURE__ */ React.createElement("tbody", null, rows.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.post.id, className: r.available < need ? "dim" : "" }, selectable && /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "radio",
+      name: "supplier",
+      id: "sup-" + r.post.id,
+      "aria-label": "Pilih " + r.post.name,
+      checked: sel === r.post.id,
+      disabled: r.available < 1,
+      onChange: () => onSel(r.post.id)
+    }
+  )), /* @__PURE__ */ React.createElement("td", null, r.post.name), /* @__PURE__ */ React.createElement("td", { className: "r num" }, r.stock, " ", unit), /* @__PURE__ */ React.createElement("td", { className: "r num" }, r.available, " ", unit), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(DataBadge, { unsynced: r.unsynced, offline: r.offline })))))));
+}
+function RequestForm({ onSubmit }) {
+  const [location, setLocation] = useState("");
+  const [item, setItem] = useState("air");
+  const [qty, setQty] = useState("");
+  const [urgency, setUrgency] = useState("Sedang");
+  const [err, setErr] = useState("");
+  const submit = (e) => {
+    e.preventDefault();
+    const n = Number(qty);
+    if (!location.trim()) return setErr("Isi lokasi sesuai laporan HT.");
+    if (!Number.isInteger(n) || n < 1) return setErr("Jumlah harus bilangan bulat, minimal 1.");
+    setErr("");
+    onSubmit({ location: location.trim(), item, qty: n, urgency });
+    setLocation("");
+    setQty("");
+  };
+  return /* @__PURE__ */ React.createElement("form", { className: "form", onSubmit: submit, noValidate: true }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", null, "Catat permintaan"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginTop: 6 } }, "Dari laporan HT tim lapangan, dengan format baku: lokasi, barang, jumlah, urgensi.")), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "f-lokasi" }, "Lokasi"), /* @__PURE__ */ React.createElement("input", { id: "f-lokasi", type: "text", value: location, onChange: (e) => setLocation(e.target.value), placeholder: "mis. Blok C, lereng timur", autoComplete: "off" })), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "f-barang" }, "Barang"), /* @__PURE__ */ React.createElement("select", { id: "f-barang", value: item, onChange: (e) => setItem(e.target.value) }, ITEM_KEYS.map((k) => /* @__PURE__ */ React.createElement("option", { key: k, value: k }, ITEMS[k].name)))), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "f-jumlah" }, "Jumlah"), /* @__PURE__ */ React.createElement("div", { className: "with-unit" }, /* @__PURE__ */ React.createElement("input", { id: "f-jumlah", type: "number", inputMode: "numeric", min: "1", value: qty, onChange: (e) => setQty(e.target.value) }), /* @__PURE__ */ React.createElement("span", { className: "muted" }, ITEMS[item].unit))), /* @__PURE__ */ React.createElement("fieldset", { className: "field" }, /* @__PURE__ */ React.createElement("legend", null, "Urgensi"), /* @__PURE__ */ React.createElement("div", { className: "pills" }, URGENCY.map((u) => /* @__PURE__ */ React.createElement("button", { type: "button", key: u, "aria-pressed": urgency === u, onClick: () => setUrgency(u) }, u)))), err && /* @__PURE__ */ React.createElement("p", { role: "alert", style: { color: "var(--bad)" } }, err), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary", type: "submit" }, "Simpan permintaan")));
+}
+function RequestList({ postId, state, unsyncedBy, online }) {
+  const { posts, nameOf } = usePosts();
+  const mine = state.list.filter((r) => r.postId === postId).sort((a, b) => b.createdAt - a.createdAt);
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 16 } }, "Permintaan ", nameOf(postId)), mine.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Belum ada permintaan dari posko ini.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, mine.map((r) => {
+    const undecided = ["Menunggu Tinjauan", "Ditunda", "Eskalasi"].includes(r.status);
+    const pendingHere = !r.synced;
+    return /* @__PURE__ */ React.createElement("div", { className: "item", key: r.id }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("span", { className: "item-title" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.id), "  ", qtyLabel(r.item, r.qty)), /* @__PURE__ */ React.createElement("span", { className: "chips" }, pendingHere && /* @__PURE__ */ React.createElement(Chip, { tone: "warn", dashed: true }, "Belum tersinkron"), /* @__PURE__ */ React.createElement(StatusChip, { status: r.status }))), /* @__PURE__ */ React.createElement("p", { className: "meta" }, r.location, " \xB7 Urgensi ", /* @__PURE__ */ React.createElement("b", { className: "urg-" + r.urgency }, r.urgency), " \xB7 ", ago(r.createdAt)), pendingHere && /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Koordinator baru dapat meninjau setelah posko ini terhubung dan data tersinkron."), /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", null, undecided ? "Lihat posko pemasok dan riwayat" : "Lihat riwayat"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 18 } }, undecided && !pendingHere && /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 8 } }, /* @__PURE__ */ React.createElement("p", { className: "label" }, "Posko yang berpotensi memasok"), /* @__PURE__ */ React.createElement(SupplierTable, { rows: supplierRows(state, r, unsyncedBy, online, posts), unit: ITEMS[r.item].unit, need: r.qty })), /* @__PURE__ */ React.createElement(Timeline, { items: r.history }))));
+  })));
+}
+function OutgoingTab({ postId, state, actions }) {
+  const { nameOf } = usePosts();
+  const ready = state.list.filter((r) => r.status === "Disetujui" && r.alloc && r.alloc.from === postId);
+  const moving = state.list.filter((r) => r.status === "Dalam Pengiriman" && r.alloc && r.alloc.from === postId);
+  return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 40 } }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 6 } }, "Siap dikirim"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginBottom: 16 } }, "Alokasi yang sudah disetujui koordinator. Mencatat pengiriman mengurangi stok dan menerbitkan kode transaksi."), ready.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Tidak ada alokasi yang menunggu pengiriman dari posko ini.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, ready.map((r) => {
+    const have = state.stock[postId][r.item];
+    const short = have < r.alloc.qty;
+    return /* @__PURE__ */ React.createElement("div", { className: "item", key: r.id }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("span", { className: "item-title" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.id), "  ", qtyLabel(r.item, r.alloc.qty)), /* @__PURE__ */ React.createElement(StatusChip, { status: r.status })), /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Tujuan ", /* @__PURE__ */ React.createElement("b", null, nameOf(r.postId)), " \xB7 ", r.location, " \xB7 Urgensi ", /* @__PURE__ */ React.createElement("b", { className: "urg-" + r.urgency }, r.urgency)), short && /* @__PURE__ */ React.createElement("p", { className: "meta", style: { color: "var(--bad)" } }, "Stok di posko ini ", have, " ", ITEMS[r.item].unit, ", kurang dari alokasi. Hubungi koordinator."), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary", disabled: short, onClick: () => actions.dispatch(r.id, postId) }, "Catat pengiriman")));
+  }))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 6 } }, "Dalam pengiriman"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginBottom: 16 } }, "Berikan kode kepada kurir atau sampaikan lewat HT. Penerima memakai kode ini untuk konfirmasi."), moving.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Belum ada pengiriman keluar yang sedang berjalan.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, moving.map((r) => /* @__PURE__ */ React.createElement("div", { className: "item", key: r.id }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("span", { className: "item-title" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.id), "  ", qtyLabel(r.item, r.dispatch.qty)), /* @__PURE__ */ React.createElement("span", { className: "chips" }, !r.history.every((h) => h.synced) && /* @__PURE__ */ React.createElement(Chip, { tone: "warn", dashed: true }, "Belum tersinkron"), /* @__PURE__ */ React.createElement(StatusChip, { status: r.status }))), /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Ke ", /* @__PURE__ */ React.createElement("b", null, nameOf(r.postId)), " \xB7 ", r.location, " \xB7 dicatat ", ago(r.dispatch.at)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "code-box" }, r.dispatch.code)))))));
+}
+function IncomingTab({ postId, state, actions }) {
+  const { nameOf } = usePosts();
+  const [code, setCode] = useState("");
+  const [qty, setQty] = useState("");
+  const [msg, setMsg] = useState(null);
+  const expected = state.list.filter((r) => r.postId === postId && r.status === "Dalam Pengiriman");
+  const submit = (e) => {
+    e.preventDefault();
+    const res = actions.receive(postId, code, qty);
+    setMsg(res);
+    if (res.ok) {
+      setCode("");
+      setQty("");
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "split" }, /* @__PURE__ */ React.createElement("form", { className: "form", onSubmit: submit, noValidate: true }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", null, "Konfirmasi penerimaan"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginTop: 6 } }, "Tim lapangan menyebutkan kode transaksi dan jumlah yang benar-benar diterima lewat HT.")), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "r-kode" }, "Kode transaksi"), /* @__PURE__ */ React.createElement("input", { id: "r-kode", type: "text", className: "mono", value: code, onChange: (e) => setCode(e.target.value.toUpperCase()), placeholder: "SGP-000", autoComplete: "off" })), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "r-jumlah" }, "Jumlah diterima"), /* @__PURE__ */ React.createElement("input", { id: "r-jumlah", type: "number", inputMode: "numeric", min: "0", value: qty, onChange: (e) => setQty(e.target.value), style: { maxWidth: 160 } })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn primary", type: "submit" }, "Konfirmasi")), msg && /* @__PURE__ */ React.createElement("p", { role: "status", className: "callout" }, msg.text)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 16 } }, "Perkiraan kedatangan"), expected.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Tidak ada pengiriman menuju posko ini.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, expected.map((r) => /* @__PURE__ */ React.createElement("div", { className: "item", key: r.id }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("span", { className: "item-title" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.id), "  ", ITEMS[r.item].name), /* @__PURE__ */ React.createElement(StatusChip, { status: r.status })), /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Diminta ", r.qty, " ", ITEMS[r.item].unit, " \xB7 dari ", /* @__PURE__ */ React.createElement("b", null, nameOf(r.alloc.from)), " \xB7 berangkat ", ago(r.dispatch.at)))))));
+}
+function StockRow({ k, stock, reserved, onSave }) {
+  const [editing, setEditing] = useState(false);
+  const [val, setVal] = useState(String(stock));
+  const n = Number(val);
+  const ok = val !== "" && Number.isInteger(n) && n >= 0;
+  return /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", null, ITEMS[k].name), /* @__PURE__ */ React.createElement("td", { className: "r num" }, editing ? /* @__PURE__ */ React.createElement("input", { type: "number", min: "0", "aria-label": "Stok " + ITEMS[k].name, value: val, onChange: (e) => setVal(e.target.value) }) : /* @__PURE__ */ React.createElement(React.Fragment, null, stock, " ", ITEMS[k].unit)), /* @__PURE__ */ React.createElement("td", { className: "r num" }, reserved || "\u2013"), /* @__PURE__ */ React.createElement("td", { className: "r num" }, Math.max(0, stock - reserved), " ", ITEMS[k].unit), /* @__PURE__ */ React.createElement("td", { className: "r", style: { whiteSpace: "nowrap" } }, editing ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn small primary", disabled: !ok, onClick: () => {
+    onSave(k, n);
+    setEditing(false);
+  } }, "Simpan"), " ", /* @__PURE__ */ React.createElement("button", { className: "btn quiet", onClick: () => {
+    setEditing(false);
+    setVal(String(stock));
+  } }, "Batal")) : /* @__PURE__ */ React.createElement("button", { className: "btn quiet", onClick: () => {
+    setVal(String(stock));
+    setEditing(true);
+  } }, "Ubah")));
+}
+function StockTab({ postId, state, unsyncedBy, online, actions }) {
+  const { nameOf } = usePosts();
+  const empty = ITEM_KEYS.every((k) => state.stock[postId][k] === 0);
+  return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("h2", null, "Stok ", nameOf(postId)), /* @__PURE__ */ React.createElement(DataBadge, { unsynced: unsyncedBy[postId], offline: !online[postId] })), /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Gunakan Ubah untuk mencocokkan stok dengan hitungan di posko. Perubahan dicatat di jejak audit."), empty && /* @__PURE__ */ React.createElement("div", { className: "callout" }, "Stok posko ini masih kosong. Isi jumlah awal untuk tiap barang lewat tombol Ubah."), /* @__PURE__ */ React.createElement("div", { className: "table-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "tbl" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Barang"), /* @__PURE__ */ React.createElement("th", { className: "r" }, "Stok"), /* @__PURE__ */ React.createElement("th", { className: "r" }, "Dialokasikan"), /* @__PURE__ */ React.createElement("th", { className: "r" }, "Tersedia"), /* @__PURE__ */ React.createElement("th", { "aria-label": "Aksi" }))), /* @__PURE__ */ React.createElement("tbody", null, ITEM_KEYS.map((k) => /* @__PURE__ */ React.createElement(
+    StockRow,
+    {
+      key: k + ":" + state.stock[postId][k],
+      k,
+      stock: state.stock[postId][k],
+      reserved: reservedOf(state, postId, k),
+      onSave: (item, qty) => actions.setStock(postId, item, qty)
+    }
+  ))))));
+}
+function PostRow({ post, removable, why, onRename, onRemove }) {
+  const [draft, setDraft] = useState(post.name);
+  const [err, setErr] = useState("");
+  const commit = () => {
+    if (draft.trim() === post.name) {
+      setErr("");
+      setDraft(post.name);
+      return;
+    }
+    const msg = onRename(post.id, draft);
+    if (msg) {
+      setErr(msg);
+      setDraft(post.name);
+    } else setErr("");
+  };
+  return /* @__PURE__ */ React.createElement("form", { className: "prow", onSubmit: (e) => {
+    e.preventDefault();
+    commit();
+  } }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "text",
+      id: "nama-" + post.id,
+      "aria-label": "Nama posko " + post.name,
+      value: draft,
+      onChange: (e) => setDraft(e.target.value),
+      onBlur: commit,
+      autoComplete: "off"
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "code", title: "Awalan nomor permintaan" }, post.prefix, "-nnn"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn small", disabled: !removable, onClick: () => onRemove(post.id) }, "Hapus"), !removable && /* @__PURE__ */ React.createElement("span", { className: "why" }, why), err && /* @__PURE__ */ React.createElement("span", { className: "err", role: "alert" }, err));
+}
+function PostsManager({ posts, events, actions }) {
+  const [name, setName] = useState("");
+  const [err, setErr] = useState("");
+  const [armed, setArmed] = useState(false);
+  const used = (id) => events.some((e) => e.postId === id || e.fromPostId === id || e.targetPostId === id);
+  const add = (e) => {
+    e.preventDefault();
+    const msg = actions.addPost(name);
+    if (msg) setErr(msg);
+    else {
+      setName("");
+      setErr("");
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "split" }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 18 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", null, "Nama posko"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginTop: 6 } }, "Daftar ini dipakai di seluruh aplikasi, termasuk pilihan posko dan semua tampilan operator. Sesuaikan dengan operasi yang sedang berjalan.")), /* @__PURE__ */ React.createElement("form", { className: "addrow", onSubmit: add, noValidate: true }, /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "posko-baru" }, "Tambah posko"), /* @__PURE__ */ React.createElement("input", { id: "posko-baru", type: "text", value: name, onChange: (e) => setName(e.target.value), placeholder: "mis. Posko Pos Pantau Timur", autoComplete: "off" }), err && /* @__PURE__ */ React.createElement("span", { role: "alert", style: { color: "var(--bad)", fontSize: 14 } }, err)), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn primary", style: { marginTop: 29 } }, "Tambah"))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 32 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "label", style: { marginBottom: 8 } }, "Posko dalam operasi ini (", posts.length, ")"), /* @__PURE__ */ React.createElement("div", null, posts.map((p) => {
+    const inUse = used(p.id);
+    const tooFew = posts.length <= 2;
+    return /* @__PURE__ */ React.createElement(
+      PostRow,
+      {
+        key: p.id + "|" + p.name,
+        post: p,
+        removable: !inUse && !tooFew,
+        why: inUse ? "Sudah dipakai di catatan, jadi tidak bisa dihapus. Ganti namanya saja." : "Minimal ada dua posko.",
+        onRename: actions.renamePost,
+        onRemove: actions.removePost
+      }
+    );
+  }))), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 10 } }, /* @__PURE__ */ React.createElement("p", { className: "label" }, "Mulai operasi baru"), /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Menghapus semua permintaan, pengiriman, dan konflik. Daftar posko tetap, dan stok semua posko kembali ke nol."), !armed ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setArmed(true) }, "Kosongkan catatan operasi")) : /* @__PURE__ */ React.createElement("div", { className: "btn-row" }, /* @__PURE__ */ React.createElement("button", { className: "btn primary", onClick: () => {
+    actions.clearOperation();
+    setArmed(false);
+  } }, "Ya, hapus semua catatan"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setArmed(false) }, "Batal")))));
+}
+function OperatorView({ postId, setPostId, online, setPostOnline, unsyncedBy, state, actions }) {
+  const { posts } = usePosts();
+  const [tab, setTab] = useState("Permintaan");
+  const ready = state.list.filter((r) => r.status === "Disetujui" && r.alloc && r.alloc.from === postId).length;
+  const coming = state.list.filter((r) => r.postId === postId && r.status === "Dalam Pengiriman").length;
+  const pending = unsyncedBy[postId] || 0;
+  const tabs = [["Permintaan", 0], ["Kirim", ready], ["Terima", coming], ["Stok", 0]];
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bar" }, /* @__PURE__ */ React.createElement("label", null, "Anda bertugas di", /* @__PURE__ */ React.createElement("select", { id: "pilih-posko", value: postId, onChange: (e) => setPostId(e.target.value) }, posts.map((p) => /* @__PURE__ */ React.createElement("option", { key: p.id, value: p.id }, p.name)))), /* @__PURE__ */ React.createElement("button", { className: "switch", role: "switch", "aria-checked": !!online[postId], onClick: () => setPostOnline(postId, !online[postId]) }, /* @__PURE__ */ React.createElement("i", { "aria-hidden": "true" }), online[postId] ? "Terhubung" : "Luring"), /* @__PURE__ */ React.createElement("span", { className: "small muted" }, pending > 0 ? `${pending} catatan belum tersinkron` : online[postId] ? "Semua catatan tersinkron" : "Luring, belum ada catatan tertunda")), /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist" }, tabs.map(([t, n]) => /* @__PURE__ */ React.createElement("button", { key: t, role: "tab", className: "tab", "aria-selected": tab === t, onClick: () => setTab(t) }, t, n > 0 && /* @__PURE__ */ React.createElement("span", { className: "count" }, n)))), /* @__PURE__ */ React.createElement("div", { className: "panel", role: "tabpanel" }, tab === "Permintaan" && /* @__PURE__ */ React.createElement("div", { className: "split" }, /* @__PURE__ */ React.createElement(RequestForm, { onSubmit: (d) => actions.createRequest(postId, d) }), /* @__PURE__ */ React.createElement(RequestList, { postId, state, unsyncedBy, online })), tab === "Kirim" && /* @__PURE__ */ React.createElement(OutgoingTab, { postId, state, actions }), tab === "Terima" && /* @__PURE__ */ React.createElement(IncomingTab, { postId, state, actions }), tab === "Stok" && /* @__PURE__ */ React.createElement(StockTab, { postId, state, unsyncedBy, online, actions })));
+}
+function ReviewDetail({ req, state, unsyncedBy, online, actions }) {
+  const { posts, nameOf } = usePosts();
+  const unit = ITEMS[req.item].unit;
+  const rows = supplierRows(state, req, unsyncedBy, online, posts);
+  const enough = rows.filter((r) => r.available >= req.qty);
+  const first = enough.find((r) => r.unsynced === 0 && !r.offline) || enough[0] || rows.find((r) => r.available > 0) || null;
+  const [sel, setSel] = useState(first ? first.post.id : null);
+  const [qty, setQty] = useState(first ? String(Math.min(req.qty, first.available)) : "");
+  const [mode, setMode] = useState(null);
+  const [text, setText] = useState("");
+  const selRow = rows.find((r) => r.post.id === sel);
+  const n = Number(qty);
+  const qtyOk = !!selRow && Number.isInteger(n) && n >= 1 && n <= selRow.available;
+  const dups = state.list.filter((o) => o.id !== req.id && o.item === req.item && o.postId === req.postId && OPEN_STATES.includes(o.status));
+  const pick = (id) => {
+    setSel(id);
+    const row = rows.find((r) => r.post.id === id);
+    setQty(String(Math.min(req.qty, row.available)));
+  };
+  return /* @__PURE__ */ React.createElement("article", { className: "detail" }, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("span", { className: "mono muted" }, req.id), /* @__PURE__ */ React.createElement("h2", null, ITEMS[req.item].name, ", ", req.qty, " ", unit), /* @__PURE__ */ React.createElement("p", { className: "meta" }, nameOf(req.postId), " \xB7 ", req.location, " \xB7 Urgensi ", /* @__PURE__ */ React.createElement("b", { className: "urg-" + req.urgency }, req.urgency), " \xB7 dicatat ", ago(req.createdAt)), /* @__PURE__ */ React.createElement("div", { className: "chips" }, /* @__PURE__ */ React.createElement(StatusChip, { status: req.status }), req.parent && /* @__PURE__ */ React.createElement(Chip, null, "Susulan dari ", req.parent))), dups.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "callout", role: "note" }, /* @__PURE__ */ React.createElement("b", null, "Kemungkinan duplikat."), " Posko yang sama masih punya permintaan ", ITEMS[req.item].name.toLowerCase(), " yang belum selesai:", " ", dups.map((d, i) => /* @__PURE__ */ React.createElement("span", { key: d.id }, i > 0 && ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, d.id), " (", d.qty, " ", unit, ", ", d.status.toLowerCase(), ", ", ago(d.createdAt), ")")), ". Pastikan lewat HT sebelum menyetujui."), /* @__PURE__ */ React.createElement("section", { style: { display: "grid", gap: 12 } }, /* @__PURE__ */ React.createElement("h3", { className: "label" }, "Posko yang dapat memasok"), rows.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Belum ada posko lain yang terdaftar.") : /* @__PURE__ */ React.createElement(SupplierTable, { rows, unit, need: req.qty, selectable: true, sel, onSel: pick }), rows.length > 0 && enough.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "callout" }, /* @__PURE__ */ React.createElement("b", null, "Stok posko tetangga tidak cukup"), " untuk ", req.qty, " ", unit, ". Alokasikan sebagian atau ajukan eskalasi."), selRow && (selRow.unsynced > 0 || selRow.offline) && /* @__PURE__ */ React.createElement("div", { className: "callout" }, "Data stok ", selRow.post.name, " ", selRow.unsynced > 0 ? "punya catatan yang belum tersinkron" : "belum diperbarui karena posko sedang luring", ". Jumlah sebenarnya bisa berbeda, sebaiknya cek lewat HT.")), /* @__PURE__ */ React.createElement("section", { style: { display: "grid", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "btn-row" }, /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "alloc-qty" }, "Jumlah dialokasikan (", unit, ")"), /* @__PURE__ */ React.createElement("input", { id: "alloc-qty", type: "number", min: "1", value: qty, onChange: (e) => setQty(e.target.value), style: { width: 140 } })), /* @__PURE__ */ React.createElement("button", { className: "btn primary", disabled: !qtyOk, onClick: () => actions.approve(req.id, sel, n) }, "Setujui alokasi"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => {
+    setMode(mode === "defer" ? null : "defer");
+    setText("");
+  } }, "Tunda"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => {
+    setMode(mode === "reject" ? null : "reject");
+    setText("");
+  } }, "Tolak"), enough.length === 0 && req.status !== "Eskalasi" && /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => actions.escalate(req.id) }, "Ajukan eskalasi")), mode && /* @__PURE__ */ React.createElement("div", { className: "field", style: { maxWidth: 480 } }, /* @__PURE__ */ React.createElement("label", { htmlFor: "alasan" }, mode === "reject" ? "Alasan penolakan (wajib)" : "Catatan penundaan (opsional)"), /* @__PURE__ */ React.createElement("textarea", { id: "alasan", value: text, onChange: (e) => setText(e.target.value) }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      className: "btn primary",
+      disabled: mode === "reject" && !text.trim(),
+      onClick: () => mode === "reject" ? actions.reject(req.id, text.trim()) : actions.defer(req.id, text.trim())
+    },
+    mode === "reject" ? "Tolak permintaan" : "Tunda permintaan"
+  )))), /* @__PURE__ */ React.createElement("section", { style: { display: "grid", gap: 12 } }, /* @__PURE__ */ React.createElement("h3", { className: "label" }, "Riwayat"), /* @__PURE__ */ React.createElement(Timeline, { items: req.history })));
+}
+function ReviewTab({ state, unsyncedBy, online, actions }) {
+  const { posts, nameOf } = usePosts();
+  const queue = state.list.filter((r) => ["Menunggu Tinjauan", "Ditunda", "Eskalasi"].includes(r.status)).sort((a, b) => URG_RANK[a.urgency] - URG_RANK[b.urgency] || a.createdAt - b.createdAt);
+  const [selId, setSelId] = useState(null);
+  const current = queue.find((r) => r.id === selId) || queue[0] || null;
+  const hidden = posts.filter((p) => unsyncedBy[p.id] > 0);
+  return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 26 } }, hidden.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "callout" }, "Catatan dari ", hidden.map((p) => p.name).join(", "), " belum tersinkron dan belum tampil di antrean ini."), queue.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Tidak ada permintaan yang menunggu tinjauan.") : /* @__PURE__ */ React.createElement("div", { className: "review" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "label", style: { marginBottom: 12 } }, "Antrean (", queue.length, "), urgensi tertinggi di atas"), /* @__PURE__ */ React.createElement("div", { className: "queue" }, queue.map((r) => /* @__PURE__ */ React.createElement("button", { key: r.id, className: "qrow", "aria-current": !!current && current.id === r.id, onClick: () => setSelId(r.id) }, /* @__PURE__ */ React.createElement("span", { className: "top-line" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.id), " \xB7 ", /* @__PURE__ */ React.createElement("span", { className: "urg-" + r.urgency }, r.urgency)), r.status !== "Menunggu Tinjauan" && /* @__PURE__ */ React.createElement(StatusChip, { status: r.status })), /* @__PURE__ */ React.createElement("span", { className: "item-title" }, ITEMS[r.item].name, ", ", r.qty, " ", ITEMS[r.item].unit), /* @__PURE__ */ React.createElement("span", { className: "meta" }, nameOf(r.postId), " \xB7 ", ago(r.createdAt)))))), current && /* @__PURE__ */ React.createElement(ReviewDetail, { key: current.id + current.status, req: current, state, unsyncedBy, online, actions })));
+}
+function VerifyTab({ state, conflicts, actions }) {
+  const { nameOf } = usePosts();
+  const diffs = state.list.filter((r) => r.status === "Diterima Sebagian" || r.status === "Selisih Lebih");
+  return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 44 } }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 6 } }, "Selisih penerimaan"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginBottom: 16 } }, "Jumlah diterima berbeda dari jumlah dikirim. Verifikasi lewat HT lalu putuskan penutupannya."), diffs.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Tidak ada selisih yang perlu diverifikasi.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, diffs.map((r) => {
+    const sent = r.dispatch.qty, got = r.receipt.qty, diff = sent - got;
+    return /* @__PURE__ */ React.createElement("div", { className: "item", key: r.id }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("span", { className: "item-title" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.id), "  ", ITEMS[r.item].name), /* @__PURE__ */ React.createElement(StatusChip, { status: r.status })), /* @__PURE__ */ React.createElement("p", { className: "meta" }, nameOf(r.alloc.from), " ke ", nameOf(r.postId), " \xB7 kode ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, r.dispatch.code), " \xB7 dikirim ", /* @__PURE__ */ React.createElement("b", null, sent), ", diterima ", /* @__PURE__ */ React.createElement("b", null, got), " ", ITEMS[r.item].unit, diff > 0 ? /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 kurang ", /* @__PURE__ */ React.createElement("b", null, diff)) : /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 lebih ", /* @__PURE__ */ React.createElement("b", null, -diff))), /* @__PURE__ */ React.createElement("div", { className: "btn-row" }, diff > 0 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "btn primary", onClick: () => actions.resolveDiscrepancy(r.id, "susut") }, "Tutup, catat sebagai susut"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => actions.resolveDiscrepancy(r.id, "susulan") }, "Tutup dan minta kiriman susulan")) : /* @__PURE__ */ React.createElement("button", { className: "btn primary", onClick: () => actions.resolveDiscrepancy(r.id, "lebih") }, "Terima jumlah dan tutup")));
+  }))), /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 6 } }, "Konflik sinkronisasi"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginBottom: 16 } }, "Dua catatan stok berbeda untuk barang yang sama. Sistem menandainya dan tidak memilih sendiri."), conflicts.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Tidak ada konflik yang terbuka.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, conflicts.map((c) => /* @__PURE__ */ React.createElement(ConflictCard, { key: c.id, c, actions })))));
+}
+function ConflictCard({ c, actions }) {
+  const { nameOf } = usePosts();
+  const [other, setOther] = useState("");
+  const unit = ITEMS[c.item].unit;
+  const n = Number(other);
+  return /* @__PURE__ */ React.createElement("div", { className: "item" }, /* @__PURE__ */ React.createElement("div", { className: "item-head" }, /* @__PURE__ */ React.createElement("span", { className: "item-title" }, ITEMS[c.item].name, " di ", nameOf(c.postId)), /* @__PURE__ */ React.createElement(Chip, { tone: "warn" }, "Perlu verifikasi")), /* @__PURE__ */ React.createElement("p", { className: "meta" }, "Sistem pusat ", /* @__PURE__ */ React.createElement("b", null, c.central, " ", unit), " \xB7 catatan posko (dibuat luring) ", /* @__PURE__ */ React.createElement("b", null, c.local, " ", unit), " \xB7 terdeteksi ", ago(c.at)), /* @__PURE__ */ React.createElement("div", { className: "btn-row" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => actions.resolveConflict(c, c.local, "memakai angka posko") }, "Pakai angka posko (", c.local, ")"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => actions.resolveConflict(c, c.central, "memakai angka pusat") }, "Pakai angka pusat (", c.central, ")"), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "lain-" + c.id }, "Angka lain"), /* @__PURE__ */ React.createElement("input", { id: "lain-" + c.id, type: "number", min: "0", value: other, onChange: (e) => setOther(e.target.value), style: { width: 110 } })), /* @__PURE__ */ React.createElement("button", { className: "btn primary", disabled: other === "" || !Number.isInteger(n) || n < 0, onClick: () => actions.resolveConflict(c, n, "dihitung ulang oleh koordinator") }, "Tetapkan")));
+}
+function PostsTab({ state, unsyncedBy, online }) {
+  const { posts } = usePosts();
+  return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 16 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", null, "Stok antarposko"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginTop: 6 } }, "Angka kecil di bawah stok adalah jumlah yang sudah dialokasikan dan belum dikirim.")), /* @__PURE__ */ React.createElement("div", { className: "table-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "tbl matrix" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Barang"), posts.map((p) => /* @__PURE__ */ React.createElement("th", { key: p.id, style: { verticalAlign: "bottom", paddingBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { color: "var(--ink)", marginBottom: 6 } }, p.name), /* @__PURE__ */ React.createElement(DataBadge, { unsynced: unsyncedBy[p.id], offline: !online[p.id] }))))), /* @__PURE__ */ React.createElement("tbody", null, ITEM_KEYS.map((k) => /* @__PURE__ */ React.createElement("tr", { key: k }, /* @__PURE__ */ React.createElement("td", null, ITEMS[k].name, /* @__PURE__ */ React.createElement("small", null, ITEMS[k].unit)), posts.map((p) => {
+    const res = reservedOf(state, p.id, k);
+    return /* @__PURE__ */ React.createElement("td", { key: p.id, className: "num" }, state.stock[p.id][k], res > 0 && /* @__PURE__ */ React.createElement("small", null, res, " dialokasikan"));
+  })))))));
+}
+function AuditTab({ state }) {
+  const { nameOf } = usePosts();
+  const rows = [...state.audit].reverse().slice(0, 80);
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { style: { marginBottom: 6 } }, "Jejak audit"), /* @__PURE__ */ React.createElement("p", { className: "meta", style: { marginBottom: 16 } }, "Semua kejadian yang sudah tersinkron, terbaru di atas."), rows.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, "Belum ada kejadian tercatat.") : /* @__PURE__ */ React.createElement("div", { className: "list" }, rows.map((a) => /* @__PURE__ */ React.createElement("div", { className: "item", key: a.id, style: { padding: "12px 0", gap: 2 } }, /* @__PURE__ */ React.createElement("p", { className: "meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, fmtTime(a.at)), " \xB7 ", a.reqId ? /* @__PURE__ */ React.createElement("span", { className: "mono" }, a.reqId) : "Stok", " \xB7 ", nameOf(a.postId)), /* @__PURE__ */ React.createElement("p", null, a.text)))));
+}
+function CoordinatorView({ state, unsyncedBy, online, conflicts, events, actions }) {
+  const { posts } = usePosts();
+  const [tab, setTab] = useState("Tinjauan");
+  const review = state.list.filter((r) => ["Menunggu Tinjauan", "Ditunda", "Eskalasi"].includes(r.status)).length;
+  const verify = state.list.filter((r) => r.status === "Diterima Sebagian" || r.status === "Selisih Lebih").length + conflicts.length;
+  const tabs = [["Tinjauan", review], ["Verifikasi", verify], ["Stok posko", 0], ["Nama posko", 0], ["Jejak audit", 0]];
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "tabs", role: "tablist" }, tabs.map(([t, n]) => /* @__PURE__ */ React.createElement("button", { key: t, role: "tab", className: "tab", "aria-selected": tab === t, onClick: () => setTab(t) }, t, n > 0 && /* @__PURE__ */ React.createElement("span", { className: "count" }, n)))), /* @__PURE__ */ React.createElement("div", { className: "panel", role: "tabpanel" }, tab === "Tinjauan" && /* @__PURE__ */ React.createElement(ReviewTab, { state, unsyncedBy, online, actions }), tab === "Verifikasi" && /* @__PURE__ */ React.createElement(VerifyTab, { state, conflicts, actions }), tab === "Stok posko" && /* @__PURE__ */ React.createElement(PostsTab, { state, unsyncedBy, online }), tab === "Nama posko" && /* @__PURE__ */ React.createElement(PostsManager, { posts, events, actions }), tab === "Jejak audit" && /* @__PURE__ */ React.createElement(AuditTab, { state })));
+}
+function App() {
+  const [events, setEvents] = useState(makeSeed);
+  const [conflicts, setConflicts] = useState(makeConflicts);
+  const [posts, setPosts] = useState(DEFAULT_POSTS);
+  const [baseStock, setBaseStock] = useState(BASE_STOCK);
+  const [online, setOnline] = useState(INITIAL_ONLINE);
+  const [role, setRole] = useState("operator");
+  const [postId, setPostId] = useState("lereng");
+  const [notice, setNotice] = useState(null);
+  const timer = useRef(null);
+  const ctx = useMemo(() => ({
+    posts,
+    nameOf: (id) => id === "koordinator" ? "Koordinator" : (posts.find((p) => p.id === id) || {}).name || id
+  }), [posts]);
+  const nameOf = ctx.nameOf;
+  const say = (text, tone = "ok") => {
+    setNotice({ text, tone });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setNotice(null), 6e3);
+  };
+  const opState = useMemo(() => reduce(events.filter((e) => e.synced || e.postId === postId), posts, baseStock), [events, postId, posts, baseStock]);
+  const coState = useMemo(() => reduce(events.filter((e) => e.synced), posts, baseStock), [events, posts, baseStock]);
+  const unsyncedBy = useMemo(() => {
+    const m = {};
+    posts.forEach((p) => {
+      m[p.id] = 0;
+    });
+    events.forEach((e) => {
+      if (!e.synced && m[e.postId] !== void 0) m[e.postId] += 1;
+    });
+    return m;
+  }, [events, posts]);
+  const push = (type, pid, data, forceSynced) => setEvents((prev) => [...prev, { id: uid(), at: Date.now(), type, postId: pid, synced: forceSynced !== void 0 ? forceSynced : pid === "koordinator" ? true : !!online[pid], ...data }]);
+  const nextReqId = (pid) => {
+    const prefix = posts.find((p) => p.id === pid).prefix;
+    const n = events.filter((e) => e.type === "request_created" && e.reqId.startsWith(prefix + "-")).length + 1;
+    return prefix + "-" + String(n).padStart(3, "0");
+  };
+  const checkName = (name, exceptId) => {
+    const n = name.trim();
+    if (!n) return "Nama posko tidak boleh kosong.";
+    if (n.length > 40) return "Nama posko maksimal 40 karakter.";
+    if (posts.some((p) => p.id !== exceptId && p.name.toLowerCase() === n.toLowerCase())) return "Nama itu sudah dipakai posko lain.";
+    return null;
+  };
+  const setPostOnline = (pid, value) => {
+    setOnline((o) => ({ ...o, [pid]: value }));
+    if (value) {
+      const n = events.filter((e) => !e.synced && e.postId === pid).length;
+      if (n > 0) {
+        setEvents((prev) => prev.map((e) => e.postId === pid && !e.synced ? { ...e, synced: true } : e));
+        say(`${nameOf(pid)} terhubung. ${n} catatan dikirim ke pusat dan kini terlihat koordinator.`);
+      } else say(`${nameOf(pid)} terhubung. Tidak ada catatan tertunda.`);
+    } else say(`${nameOf(pid)} luring. Catatan baru disimpan di perangkat sampai terhubung lagi.`, "warn");
+  };
+  const actions = {
+    createRequest(pid, d) {
+      const reqId = nextReqId(pid);
+      push("request_created", pid, { reqId, ...d });
+      if (online[pid]) say(`${reqId} dicatat dan terkirim ke koordinator.`);
+      else say(`${reqId} disimpan di perangkat. Koordinator baru bisa meninjau setelah posko terhubung.`, "warn");
+    },
+    approve(reqId, fromPostId, qty) {
+      push("allocation_approved", "koordinator", { reqId, fromPostId, qty });
+      say(`${reqId}: ${qty} unit dialokasikan dari ${nameOf(fromPostId)}. Operator posko tersebut dapat mencatat pengiriman.`);
+    },
+    defer(reqId, note) {
+      push("request_deferred", "koordinator", { reqId, note });
+      say(`${reqId} ditunda.`);
+    },
+    reject(reqId, note) {
+      push("request_rejected", "koordinator", { reqId, note });
+      say(`${reqId} ditolak.`);
+    },
+    escalate(reqId) {
+      push("request_escalated", "koordinator", { reqId });
+      say(`${reqId} diajukan sebagai eskalasi.`);
+    },
+    dispatch(reqId, pid) {
+      const r = opState.reqs[reqId];
+      const used = new Set(events.filter((e) => e.code).map((e) => e.code));
+      let code;
+      do {
+        code = "SGP-" + (100 + Math.floor(Math.random() * 900));
+      } while (used.has(code));
+      push("dispatched", pid, { reqId, code, qty: r.alloc.qty });
+      say(`Pengiriman ${reqId} dicatat. Kode transaksi ${code}, berikan ke kurir.`, online[pid] ? "ok" : "warn");
+    },
+    receive(pid, rawCode, rawQty) {
+      const code = rawCode.trim().toUpperCase();
+      const n = Number(rawQty);
+      if (!code) return { ok: false, text: "Isi kode transaksi yang disebutkan tim lapangan." };
+      if (rawQty === "" || !Number.isInteger(n) || n < 0) return { ok: false, text: "Jumlah diterima harus bilangan bulat, 0 atau lebih." };
+      const r = opState.list.find((x) => x.postId === pid && x.status === "Dalam Pengiriman" && x.dispatch && x.dispatch.code === code);
+      if (!r) return { ok: false, text: `Kode ${code} tidak cocok dengan pengiriman menuju posko ini. Periksa ulang lewat HT. Jika posko pengirim masih luring, kode baru dikenali setelah mereka tersinkron.` };
+      push("received", pid, { reqId: r.id, code, qty: n });
+      const sent = r.dispatch.qty;
+      if (n === sent) {
+        say(`${r.id} selesai. Jumlah sesuai.`);
+        return { ok: true, text: `Kode ${code} cocok. Jumlah sesuai (${n}), permintaan ${r.id} ditutup.` };
+      }
+      say(`${r.id}: ada selisih, koordinator akan memverifikasi.`, "warn");
+      return { ok: true, text: `Kode ${code} cocok, tetapi jumlah berbeda (dikirim ${sent}, diterima ${n}). Koordinator akan memverifikasi selisihnya.` };
+    },
+    setStock(pid, item, qty) {
+      push("stock_set", pid, { targetPostId: pid, item, qty, note: "koreksi operator" });
+      say(`Stok ${ITEMS[item].name.toLowerCase()} di ${nameOf(pid)} disimpan: ${qty} ${ITEMS[item].unit}.`, online[pid] ? "ok" : "warn");
+    },
+    resolveDiscrepancy(reqId, decision) {
+      const r = coState.reqs[reqId];
+      push("discrepancy_resolved", "koordinator", { reqId, decision });
+      if (decision === "susulan") {
+        const newId = nextReqId(r.postId);
+        push("request_created", r.postId, { reqId: newId, location: r.location, item: r.item, qty: r.dispatch.qty - r.receipt.qty, urgency: r.urgency, parent: reqId }, true);
+        say(`${reqId} ditutup. Permintaan susulan ${newId} masuk ke antrean tinjauan.`);
+      } else say(`${reqId} ditutup.`);
+    },
+    resolveConflict(c, qty, note) {
+      push("stock_set", "koordinator", { targetPostId: c.postId, item: c.item, qty, note });
+      setConflicts((cs) => cs.filter((x) => x.id !== c.id));
+      say(`Stok ${ITEMS[c.item].name.toLowerCase()} di ${nameOf(c.postId)} ditetapkan ${qty} ${ITEMS[c.item].unit}.`);
+    },
+    renamePost(id, name) {
+      const msg = checkName(name, id);
+      if (msg) return msg;
+      setPosts((ps) => ps.map((p) => p.id === id ? { ...p, name: name.trim() } : p));
+      say(`Nama posko diubah menjadi ${name.trim()}.`);
+      return null;
+    },
+    addPost(name) {
+      const msg = checkName(name, null);
+      if (msg) return msg;
+      const id = "p" + Date.now().toString(36);
+      const n = name.trim();
+      const prefix = makePrefix(n, posts.map((p) => p.prefix));
+      setPosts((ps) => [...ps, { id, name: n, prefix }]);
+      setOnline((o) => ({ ...o, [id]: true }));
+      setBaseStock((b) => ({ ...b, [id]: zeroStock() }));
+      say(`${n} ditambahkan. Stoknya masih kosong, isi lewat tab Stok.`);
+      return null;
+    },
+    removePost(id) {
+      const name = nameOf(id);
+      const rest = posts.filter((p) => p.id !== id);
+      setPosts(rest);
+      setOnline((o) => {
+        const c = { ...o };
+        delete c[id];
+        return c;
+      });
+      setBaseStock((b) => {
+        const c = { ...b };
+        delete c[id];
+        return c;
+      });
+      if (postId === id) setPostId(rest[0].id);
+      say(`${name} dihapus dari daftar.`);
+    },
+    clearOperation() {
+      setEvents([]);
+      setConflicts([]);
+      setBaseStock(Object.fromEntries(posts.map((p) => [p.id, zeroStock()])));
+      setOnline(Object.fromEntries(posts.map((p) => [p.id, true])));
+      say("Catatan operasi dikosongkan. Isi stok awal tiap posko lewat tab Stok.");
+    }
+  };
+  const reset = () => {
+    setEvents(makeSeed());
+    setConflicts(makeConflicts());
+    setOnline(INITIAL_ONLINE);
+    setPosts(DEFAULT_POSTS);
+    setBaseStock(BASE_STOCK);
+    setPostId("lereng");
+    say("Data contoh dikembalikan ke awal.");
+  };
+  const makeConflict = () => {
+    const free = [];
+    posts.forEach((p) => ITEM_KEYS.forEach((k) => {
+      if (!conflicts.some((c) => c.postId === p.id && c.item === k) && coState.stock[p.id][k] > 0) free.push([p.id, k]);
+    }));
+    if (free.length === 0) return say("Belum ada stok yang bisa dibuat konflik. Isi stok dulu.", "warn");
+    const [pid, item] = free[Math.floor(Math.random() * free.length)];
+    const central = coState.stock[pid][item];
+    const local = Math.max(0, central - (1 + Math.floor(Math.random() * Math.min(5, central))));
+    setConflicts((cs) => [...cs, { id: "K-" + Date.now() % 1e5, postId: pid, item, central, local, at: Date.now() }]);
+    say("Satu konflik contoh ditambahkan di tab Verifikasi (koordinator).");
+  };
+  return /* @__PURE__ */ React.createElement(PostsCtx.Provider, { value: ctx }, /* @__PURE__ */ React.createElement("div", { className: "shell" }, /* @__PURE__ */ React.createElement("header", { className: "top" }, /* @__PURE__ */ React.createElement("div", { className: "brand" }, /* @__PURE__ */ React.createElement("b", null, "SIGAP"), /* @__PURE__ */ React.createElement("span", null, "Koordinasi logistik posko karhutla")), /* @__PURE__ */ React.createElement("div", { className: "seg", role: "group", "aria-label": "Peran" }, /* @__PURE__ */ React.createElement("button", { "aria-pressed": role === "operator", onClick: () => setRole("operator") }, "Operator posko"), /* @__PURE__ */ React.createElement("button", { "aria-pressed": role === "koordinator", onClick: () => setRole("koordinator") }, "Koordinator"))), role === "operator" ? /* @__PURE__ */ React.createElement(OperatorView, { postId, setPostId, online, setPostOnline, unsyncedBy, state: opState, actions }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bar" }, /* @__PURE__ */ React.createElement("span", { className: "small muted" }, "Koordinator hanya melihat catatan yang sudah tersinkron dari tiap posko.")), /* @__PURE__ */ React.createElement(CoordinatorView, { state: coState, unsyncedBy, online, conflicts, events, actions })), /* @__PURE__ */ React.createElement("footer", { className: "foot" }, /* @__PURE__ */ React.createElement("span", null, "Prototipe dengan data sintetis. Tidak terhubung ke server."), /* @__PURE__ */ React.createElement("button", { className: "btn quiet", onClick: reset }, "Kembalikan data contoh"), /* @__PURE__ */ React.createElement("button", { className: "btn quiet", onClick: makeConflict }, "Tambah konflik stok contoh")), notice && /* @__PURE__ */ React.createElement("div", { className: "toast-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "toast " + notice.tone, role: "status" }, notice.text))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+</script>
+
+</body></html>
